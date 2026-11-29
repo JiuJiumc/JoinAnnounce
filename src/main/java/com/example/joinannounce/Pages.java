@@ -11,7 +11,9 @@ import org.bukkit.entity.Player;
 public final class Pages {
     private static final Pattern ID = Pattern.compile("[a-z0-9_-]{1,48}");
     private record Page(String title,String button,List<String> lines,int width,int buttonWidth) {}
-    private volatile Map<String,Page> pages=Map.of();
+    record Nav(String label,String target) {}
+    private record Snapshot(Map<String,Page> pages,List<Nav> buttons,int columns) {}
+    private volatile Snapshot state=new Snapshot(Map.of(),List.of(),2);
     private final JoinAnnouncePlugin plugin;
     Pages(JoinAnnouncePlugin plugin){this.plugin=plugin;}
     void load(){
@@ -30,18 +32,31 @@ public final class Pages {
                 next.put(id,new Page(title,c.getString("button","知道了"),List.copyOf(lines),Math.clamp(c.getInt("width",300),60,600),Math.clamp(c.getInt("button-width",200),40,400)));
             }catch(Exception e){throw new IllegalArgumentException(f.getName()+"："+e.getMessage(),e);}
         }
-        pages=Collections.unmodifiableMap(next);
+        try {
+            var nav=new YamlConfiguration();
+            nav.load(new File(plugin.getDataFolder(),"buttons.yml"));
+            if (!nav.isInt("columns") || nav.getInt("columns")<1 || nav.getInt("columns")>4) throw new IllegalArgumentException("columns 必须是 1 至 4");
+            var rows=nav.getList("buttons"); if(rows==null || rows.size()>64) throw new IllegalArgumentException("buttons 必须为列表，最多 64 项");
+            var entries=new ArrayList<Nav>();var seen=new HashSet<String>();
+            for(Object row:rows){
+                if(!(row instanceof Map<?,?> m) || !(m.get("label") instanceof String label) || label.isBlank() || !(m.get("page") instanceof String target)) throw new IllegalArgumentException("每项都要填写 label 和 page");
+                if(!next.containsKey(target)) throw new IllegalArgumentException("找不到页面："+target+".yml");
+                if(!seen.add(target)) throw new IllegalArgumentException("页面重复："+target);
+                entries.add(new Nav(label,target));
+            }
+            state=new Snapshot(Map.copyOf(next),List.copyOf(entries),nav.getInt("columns"));
+        }catch(Exception e){throw new IllegalArgumentException("buttons.yml："+e.getMessage(),e);}
     }
-    public List<String> ids(){return List.copyOf(pages.keySet());}
+    public List<String> ids(){return state.pages.keySet().stream().sorted().toList();}
     public boolean show(CommandSender sender,String id){
-        Page p=pages.get(id.toLowerCase(Locale.ROOT)); if(p==null)return false;
+        var snap=state; Page p=snap.pages.get(id.toLowerCase(Locale.ROOT)); if(p==null)return false;
         Player viewer=sender instanceof Player v?v:null;
         var a=plugin.announcements();var title=a.render(p.title(),viewer);
         var lines=p.lines().stream().map(s->a.render(s,viewer)).toList();
         if(viewer==null){sender.sendMessage(title);lines.forEach(sender::sendMessage);}
-        else if ((id.equalsIgnoreCase("scjg") || id.equalsIgnoreCase("today")) && pages.containsKey("scjg") && pages.containsKey("today")) {
+        else if (snap.buttons.stream().anyMatch(n -> n.target.equalsIgnoreCase(id))) {
             var settings = new AnnouncementSettings.DialogSettings(p.title(),p.width(),p.button(),true,p.buttonWidth(),"",null,100);
-            plugin.dialogs().showTabs(viewer,title,a.render(p.button(),viewer),lines,settings,id);
+            plugin.dialogs().showTabs(viewer,title,a.render(p.button(),viewer),lines,settings,id,snap.buttons,snap.columns);
         } else plugin.dialogs().show(viewer,title,a.render(p.button(),viewer),null,lines,new AnnouncementSettings.DialogSettings(p.title(),p.width(),p.button(),true,p.buttonWidth(),"",null,100));
         return true;
     }

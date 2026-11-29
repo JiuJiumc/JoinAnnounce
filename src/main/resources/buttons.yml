@@ -1,0 +1,11 @@
+# 每行按钮数：1～4。顺序从左到右，排满后换行。
+columns: 2
+# label 是按钮上看到的文字；page 是 pages 目录中的文件名，不含 .yml。
+# 所有列入的页面共享这组按钮；未列入的页面保留独立查看。gg1 是原主公告，不参加这一组。
+# 添加页面：先建 pages/huodong.yml，再在下方追加一项。最多 64 项，不可重复目标。
+# 删除全部按钮写 buttons: []。改后执行 /jjdialog 重载，关闭已打开的窗口再查看。
+buttons:
+  - label: "交易价格"
+    page: scjg
+  - label: "今日更新"
+    page: today
