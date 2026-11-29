@@ -56,6 +56,20 @@ final class AnnouncementDialog {
         player.showDialog(dialog);
     }
 
+    void showTabs(Player player, Component title, Component close, List<Component> lines,
+                  AnnouncementSettings.DialogSettings settings, String current) {
+        var body = lines.stream().map(line -> (DialogBody) DialogBody.plainMessage(line,settings.width())).toList();
+        var buttons = List.of(tab("交易价格","scjg",current),tab("今日更新","today",current));
+        player.showDialog(Dialog.create(b -> b.empty().base(DialogBase.builder(title).body(body)
+            .canCloseWithEscape(true).pause(false).afterAction(DialogBase.DialogAfterAction.CLOSE).build())
+            .type(DialogType.multiAction(buttons,primaryButton(close,settings.buttonWidth()),2))));
+    }
+    private ActionButton tab(String text,String id,String current) {
+        var color = current.equalsIgnoreCase(id) ? net.kyori.adventure.text.format.NamedTextColor.GOLD : net.kyori.adventure.text.format.NamedTextColor.WHITE;
+        return ActionButton.builder(Component.text(text,color)).width(135)
+            .action(DialogAction.staticAction(ClickEvent.runCommand("/jiujiudialog:jiujiudialog "+id))).build();
+    }
+
     /** 主按钮：空回调，点击后界面由 afterAction(CLOSE) 关闭 */
     private ActionButton primaryButton(final Component label, final int width) {
         return ActionButton.builder(label).width(width).build();

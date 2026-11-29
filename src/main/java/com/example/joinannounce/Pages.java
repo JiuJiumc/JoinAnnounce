@@ -39,7 +39,10 @@ public final class Pages {
         var a=plugin.announcements();var title=a.render(p.title(),viewer);
         var lines=p.lines().stream().map(s->a.render(s,viewer)).toList();
         if(viewer==null){sender.sendMessage(title);lines.forEach(sender::sendMessage);}
-        else plugin.dialogs().show(viewer,title,a.render(p.button(),viewer),null,lines,new AnnouncementSettings.DialogSettings(p.title(),p.width(),p.button(),true,p.buttonWidth(),"",null,100));
+        else if ((id.equalsIgnoreCase("scjg") || id.equalsIgnoreCase("today")) && pages.containsKey("scjg") && pages.containsKey("today")) {
+            var settings = new AnnouncementSettings.DialogSettings(p.title(),p.width(),p.button(),true,p.buttonWidth(),"",null,100);
+            plugin.dialogs().showTabs(viewer,title,a.render(p.button(),viewer),lines,settings,id);
+        } else plugin.dialogs().show(viewer,title,a.render(p.button(),viewer),null,lines,new AnnouncementSettings.DialogSettings(p.title(),p.width(),p.button(),true,p.buttonWidth(),"",null,100));
         return true;
     }
 }

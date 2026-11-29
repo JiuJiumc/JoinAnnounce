@@ -35,7 +35,10 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        if (!new java.io.File(getDataFolder(),"pages").exists()) saveResource("pages/gg2.yml",false);
+        for (String id : java.util.List.of("scjg", "today")) {
+            String path = "pages/" + id + ".yml";
+            if (!new java.io.File(getDataFolder(), path).exists()) saveResource(path, false);
+        }
         pages.load();
         this.settings = AnnouncementSettings.load(getConfig(), getComponentLogger());
         this.dialogs = new AnnouncementDialog();
