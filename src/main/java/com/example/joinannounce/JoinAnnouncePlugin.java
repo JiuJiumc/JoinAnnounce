@@ -26,6 +26,8 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
 
     private final DailyNoticeGate dailyGate = new DailyNoticeGate();
 
+    private final Pages pages = new Pages(this);
+    public Pages pages(){ return pages; }
     final JoinTasks joinTasks = new JoinTasks();
     private AnnouncementService announcements;
     private AnnouncementDialog dialogs;
@@ -33,6 +35,8 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        if (!new java.io.File(getDataFolder(),"pages").exists()) saveResource("pages/gg2.yml",false);
+        pages.load();
         this.settings = AnnouncementSettings.load(getConfig(), getComponentLogger());
         this.dialogs = new AnnouncementDialog();
         this.announcements = new AnnouncementService(this);
@@ -75,6 +79,7 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
 
     /** 重新读取 config.yml，并按需重算主菜单入口（排序值改动靠重新注册生效） */
     public void reloadSettings() {
+        pages.load();
         reloadConfig();
         if (announcements != null) announcements.clearWarnings();
         this.settings = AnnouncementSettings.load(getConfig(), getComponentLogger());

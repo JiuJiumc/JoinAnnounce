@@ -23,5 +23,5 @@ softdepend: [MainMenu]
 commands:
   jiujiudialog:
     description: 查看公告；管理员可以重载或预览
-    aliases: [公告, joinannounce]
+    aliases: [jjdialog, 公告, joinannounce]
     usage: /公告
