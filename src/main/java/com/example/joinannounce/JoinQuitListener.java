@@ -32,10 +32,7 @@ public final class JoinQuitListener implements Listener {
         }
 
         if (settings.announceEnabled()) {
-            player.getScheduler().runDelayed(this.plugin,
-                    task -> this.plugin.announcements().announce(player, true),
-                    null,
-                    settings.delayTicks());
+            this.plugin.joinTasks.add(this.plugin, player, settings.delayTicks());
         }
     }
 

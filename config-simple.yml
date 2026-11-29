@@ -1,11 +1,11 @@
-# JoinAnnounce 配置示例：SWUST MINECRAFT 社团公告（无徽章：纯 dialog 弹窗 + 社团配色文案）
+# 公告配置示例：SWUST MINECRAFT 社团公告（无徽章：纯 dialog 弹窗 + 社团配色文案）
 #
 # 用法：把本文件内容复制到 <服务端根>/plugins/JoinAnnounce/config.yml，
-#       然后执行 /joinannounce reload（或重启服务器）。
+#       然后执行 /公告 重载（或重启服务器）。
 #       没有写到的配置项会自动使用插件内置默认值（标题/音效/进出服广播默认关闭）。
 
 announce:
-  enabled: true
+  enabled: false
   display: dialog
   delay-ticks: 20
   # 每位玩家每天只在当天第一次进服时弹一次（服务器重启后重置）
@@ -51,10 +51,10 @@ broadcast:
 
 # 主菜单里的「服务器公告」入口（需要 MainMenu，没装时自动跳过）
 menu:
-  enabled: true
+  enabled: false
   material: WRITTEN_BOOK
   name: "<#2E4A6B>服务器公告</#2E4A6B>"
   lines:
-    - "<gray>点击再看一遍进服公告</gray>"
+    - "<gray>点击查看服务器公告</gray>"
     - "<dark_gray>当前在线：<online>/<max></dark_gray>"
   order: 20

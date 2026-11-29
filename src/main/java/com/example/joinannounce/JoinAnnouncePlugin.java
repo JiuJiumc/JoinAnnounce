@@ -26,6 +26,7 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
 
     private final DailyNoticeGate dailyGate = new DailyNoticeGate();
 
+    final JoinTasks joinTasks = new JoinTasks();
     private AnnouncementService announcements;
     private AnnouncementDialog dialogs;
 
@@ -38,15 +39,14 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new JoinQuitListener(this), this);
 
-        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
-                event.registrar().register(JoinAnnounceCommand.create(this), "进服公告管理（reload / preview）"));
+        getCommand("jiujiudialog").setExecutor(new JoinAnnounceCommand(this));
 
         applyMenuRegistration();
 
         getComponentLogger().info(Component.text(
                 "已启用：进服公告"
                         + (this.settings.announceEnabled()
-                        ? "（延迟 " + this.settings.delayTicks() + " tick；"
+                        ? "（延迟 " + this.settings.delayTicks() + " 游戏刻；"
                         + (this.settings.oncePerDay()
                         ? "每位玩家每天首次进服弹一次（东 " + this.settings.dayZoneOffsetHours() + " 区）"
                         : "每次进服都弹")
@@ -58,6 +58,10 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        org.bukkit.event.HandlerList.unregisterAll(this);
+        joinTasks.close();
+        dailyGate.clear();
+        if (announcements != null) announcements.clearWarnings();
         final MenuHook hook = this.menuHook;
         if (hook != null) {
             try {
@@ -72,6 +76,7 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
     /** 重新读取 config.yml，并按需重算主菜单入口（排序值改动靠重新注册生效） */
     public void reloadSettings() {
         reloadConfig();
+        if (announcements != null) announcements.clearWarnings();
         this.settings = AnnouncementSettings.load(getConfig(), getComponentLogger());
         applyMenuRegistration();
     }
@@ -107,7 +112,7 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
                     this.menuRegistered = false;
                     if (menuEnabled) {
                         getComponentLogger().warn(Component.text(
-                                "MainMenu 未启用：跳过主菜单「服务器公告」入口（进服公告不受影响）",
+                                "主菜单插件未启用：跳过主菜单「服务器公告」入口（进服公告不受影响）",
                                 NamedTextColor.YELLOW));
                     }
                     return;
@@ -118,7 +123,7 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
         } catch (final LinkageError ex) {
             this.menuRegistered = false;
             getComponentLogger().warn(Component.text(
-                    "MainMenu 的类不可用：" + ex.getMessage() + "（进服公告不受影响）", NamedTextColor.YELLOW));
+                    "主菜单插件接口不可用：" + ex.getMessage() + "（进服公告不受影响）", NamedTextColor.YELLOW));
             return;
         } catch (final RuntimeException ex) {
             this.menuRegistered = false;
@@ -129,7 +134,7 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
 
         if (menuEnabled && !this.menuRegistered) {
             getComponentLogger().warn(Component.text(
-                    "MainMenu 尚未就绪：本次未注册「服务器公告」入口", NamedTextColor.YELLOW));
+                    "主菜单插件尚未就绪：本次未注册「服务器公告」入口", NamedTextColor.YELLOW));
         }
     }
 }

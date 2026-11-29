@@ -18,20 +18,22 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class DailyNoticeGate {
 
-    private final Map<UUID, LocalDate> lastShown = new ConcurrentHashMap<>();
+    private LocalDate day;
+    private java.util.Set<UUID> seen = new java.util.HashSet<>();
+    synchronized void clear() { day = null; seen = new java.util.HashSet<>(); }
 
     /**
      * 今天还没给该玩家弹过就记下并返回 {@code true}；今天已弹过返回 {@code false}。
      *
      * @param zoneOffsetHours 「一天」按这个时区偏移划分
      */
-    boolean markIfDue(final UUID playerId, final int zoneOffsetHours) {
+    synchronized boolean markIfDue(final UUID playerId, final int zoneOffsetHours) {
         return markIfDue(playerId, LocalDate.now(ZoneOffset.ofHours(zoneOffsetHours)));
     }
 
     /** 指定日期版本：便于单元测试直接构造「昨天 / 今天」 */
-    boolean markIfDue(final UUID playerId, final LocalDate today) {
-        final LocalDate previous = this.lastShown.put(playerId, today);
-        return previous == null || !previous.equals(today);
+    synchronized boolean markIfDue(final UUID playerId, final LocalDate today) {
+        if (!today.equals(day)) { clear(); day = today; }
+        return seen.add(playerId);
     }
 }

@@ -68,7 +68,7 @@ public final class AnnouncementSettings {
     }
 
     public static AnnouncementSettings load(final FileConfiguration config, final ComponentLogger logger) {
-        final boolean announceEnabled = config.getBoolean("announce.enabled", true);
+        final boolean announceEnabled = config.getBoolean("announce.enabled", false);
         final List<String> lines = strings(config, "announce.lines");
         if (announceEnabled && lines.isEmpty()) {
             logger.warn(Component.text("announce.lines 为空：进服后不会发送公告内容"));

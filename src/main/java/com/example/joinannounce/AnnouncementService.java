@@ -29,6 +29,11 @@ public final class AnnouncementService {
     private final JoinAnnouncePlugin plugin;
     private final MiniMessage miniMessage = MiniMessage.miniMessage();
 
+    private synchronized boolean firstWarning(String raw) {
+        return warnedTexts.size() < 64 && warnedTexts.add(raw);
+    }
+    synchronized void clearWarnings() { warnedTexts.clear(); }
+
     public AnnouncementService(final JoinAnnouncePlugin plugin) {
         this.plugin = plugin;
     }
@@ -81,7 +86,7 @@ public final class AnnouncementService {
         try {
             return this.miniMessage.deserialize(raw, placeholders);
         } catch (final RuntimeException ex) {
-            if (this.warnedTexts.add(raw)) {
+            if (firstWarning(raw)) {
                 this.plugin.getComponentLogger().warn(Component.text(
                         "公告文本解析失败，已按纯文本显示：" + raw + "（" + ex.getMessage() + "）"));
             }

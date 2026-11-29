@@ -1,16 +1,15 @@
-plugins { id 'xyz.jpenilla.run-paper' version '3.1.0' }
-apply from: './gradle/plugin.gradle'
-// JoinAnnounce：玩家进服公告（本人公告 + 首次进服文案 + 进出服广播 + 主菜单「服务器公告」入口）。
-// 主菜单入口只是附加入口：compileOnly 依赖 MainMenu 工程，运行期由服务端提供（软依赖）。
-
+plugins { id 'java' }
+repositories { mavenCentral(); maven { url='https://repo.papermc.io/repository/maven-public/' } }
+java { toolchain.languageVersion=JavaLanguageVersion.of(25) }
 dependencies {
-    compileOnly files(rootProject.file('libs/MainMenu-mc26.3-plugin-1.10.1-beta.1.jar'))
-
+    compileOnly files('libs/MainMenu-mc26.3-plugin-1.10.1-beta.1.jar')
+    if (project.hasProperty('localApi')) compileOnly fileTree(project.property('localApi')) { include 'folia-api-26.2.build.7-beta.jar','adventure-*.jar','slf4j-api*.jar','jspecify*.jar','annotations*.jar','bungeecord-chat*.jar','examination*.jar','guava-*.jar' }
+    else compileOnly "dev.folia:folia-api:${foliaApiVersion}"
     testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
-
-tasks.named('test') {
-    useJUnitPlatform()
-}
+tasks.withType(JavaCompile).configureEach { options.encoding='UTF-8'; options.release=25 }
+test { useJUnitPlatform() }
+processResources { inputs.property('version',project.version); filesMatching('plugin.yml'){ expand(version:project.version) } }
+jar { archiveFileName='JiuJiuDialog.jar'; manifest.attributes('paperweight-mappings-namespace':'mojang') }
