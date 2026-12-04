@@ -40,6 +40,7 @@ public final class AnnouncementService {
 
     /** 进服公告：{@code joinContext} 为 true 时，首次进服的玩家追加 first-join 文案 */
     public void announce(final Player player, final boolean joinContext) {
+        if(plugin.agreements()!=null&&plugin.agreements().pending(player))return;
         final AnnouncementSettings settings = this.plugin.settings();
         if (!settings.announceEnabled()) {
             return;
@@ -98,6 +99,7 @@ public final class AnnouncementService {
 
     private void deliver(
             final Player player, final boolean includeFirstJoin, final AnnouncementSettings.DisplayMode mode) {
+        if(plugin.agreements()!=null&&plugin.agreements().pending(player))return;
         final AnnouncementSettings settings = this.plugin.settings();
         final List<Component> lines = lines(settings, player, includeFirstJoin);
 

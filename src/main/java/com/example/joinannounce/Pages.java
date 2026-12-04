@@ -49,6 +49,7 @@ public final class Pages {
     }
     public List<String> ids(){return state.pages.keySet().stream().sorted().toList();}
     public boolean show(CommandSender sender,String id){
+        if(sender instanceof Player player && plugin.agreements().pending(player))return false;
         var snap=state; Page p=snap.pages.get(id.toLowerCase(Locale.ROOT)); if(p==null)return false;
         Player viewer=sender instanceof Player v?v:null;
         var a=plugin.announcements();var title=a.render(p.title(),viewer);

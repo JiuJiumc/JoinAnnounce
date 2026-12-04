@@ -31,6 +31,8 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
     final JoinTasks joinTasks = new JoinTasks();
     private AnnouncementService announcements;
     private AnnouncementDialog dialogs;
+    private AgreementService agreements;
+    public AgreementService agreements(){return agreements;}
 
     @Override
     public void onEnable() {
@@ -44,6 +46,10 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
         this.settings = AnnouncementSettings.load(getConfig(), getComponentLogger());
         this.dialogs = new AnnouncementDialog();
         this.announcements = new AnnouncementService(this);
+        if (!new java.io.File(getDataFolder(),"agreement.yml").exists()) saveResource("agreement.yml",false);
+        try { this.agreements = new AgreementService(this); }
+        catch (Exception e) { throw new IllegalStateException("无法启用入服协议；当前插件未加载，请修正配置后重启。",e); }
+        getServer().getPluginManager().registerEvents(new AgreementListener(agreements), this);
 
         getServer().getPluginManager().registerEvents(new JoinQuitListener(this), this);
 
@@ -68,6 +74,7 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
     public void onDisable() {
         org.bukkit.event.HandlerList.unregisterAll(this);
         joinTasks.close();
+        if(agreements!=null)agreements.close();
         dailyGate.clear();
         if (announcements != null) announcements.clearWarnings();
         final MenuHook hook = this.menuHook;
@@ -83,6 +90,7 @@ public final class JoinAnnouncePlugin extends JavaPlugin {
 
     /** 重新读取 config.yml，并按需重算主菜单入口（排序值改动靠重新注册生效） */
     public void reloadSettings() {
+        agreements.reload();
         pages.load();
         reloadConfig();
         if (announcements != null) announcements.clearWarnings();

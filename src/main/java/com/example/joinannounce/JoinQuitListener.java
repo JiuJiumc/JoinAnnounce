@@ -31,13 +31,15 @@ public final class JoinQuitListener implements Listener {
             event.joinMessage(broadcastText(settings.joinBroadcast().message(), player));
         }
 
-        if (settings.announceEnabled()) {
+        boolean waiting = this.plugin.agreements().join(player);
+        if (!waiting && settings.announceEnabled()) {
             this.plugin.joinTasks.add(this.plugin, player, settings.delayTicks());
         }
     }
 
     @EventHandler(priority = EventPriority.NORMAL)
     public void onPlayerQuit(final PlayerQuitEvent event) {
+        this.plugin.agreements().quit(event.getPlayer().getUniqueId());
         final AnnouncementSettings.BroadcastSettings quit = this.plugin.settings().quitBroadcast();
         if (quit.enabled()) {
             event.quitMessage(broadcastText(quit.message(), event.getPlayer()));
